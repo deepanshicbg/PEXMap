@@ -209,6 +209,7 @@ Writes:
 | `PEXMap_annotations.tsv` | the annotation table (see [Output](#output)) |
 | `PEXMap_annotations.tsv.unmapped.txt` | peptides with no match in the database |
 | `PEXMap_annotations.tsv.below_coverage.txt` | peptides below `--min_coverage` (only when a threshold > 0 is set) |
+| `PEXMap_annotations.tsv.fdr_by_coverage.tsv` | number of calls, estimated FDR and expected false calls at each coverage cut-off (see [Estimated FDR](#estimated-fdr-of-each-annotation)) |
 
 ### Step 3 — Verify each assignment (recommended)
 
@@ -357,6 +358,7 @@ Useful options: `--dry_run` prepares the database and parameters and prints ever
 | `Total_unique_kmers` | number of unique k-mers in the peptide |
 | `Matched_kmers` | number of those k-mers found in the database |
 | `Coverage_percent` | `Matched_kmers / Total_unique_kmers × 100` |
+| `Estimated_FDR_percent` | estimated FDR (%) of calls with the same or higher coverage; `NA` for `multi_gene` (see [Estimated FDR](#estimated-fdr-of-each-annotation)) |
 
 ### Example rows (from `example/example_output.tsv`)
 
@@ -367,6 +369,8 @@ Useful options: `--dry_run` prepares the database and parameters and prints ever
 | INNPMFRFLFENQTPAHVYYR | 23350 | exon+junction | T.1.G.16.0.0;T.1.G.15.0.0,T.1.G.16.0.0;T.2.G.15.0.0,T.1.G.16.0.0 | NP_001073884.1;NP_001307148.1;NP_001307149.1;NP_001307151.1 | 14 | 14 | 14 | 100.0 |
 | IGKAKTKENRQSIINPDWNFEKM | 474170;4905 | multi_gene | | | 16 | 16 | 16 | 100.0 |
 | GQSEADSDKNATILELR | 1832 | exon | T.1.F.23.0.0 | NP_004406.2 | 8 | 10 | 8 | 80.0 |
+
+The `Estimated_FDR_percent` column is not shown in these example rows.
 
 ### How to read the results
 
@@ -382,6 +386,30 @@ Useful options: `--dry_run` prepares the database and parameters and prints ever
 - **Input / QC summary:** input peptides and those excluded as too short (with `--peptides`), peptides processed, and how many were **annotated**, **below the coverage threshold** or **unmapped**. These always add up to the number processed, so no peptide disappears without being reported.
 - **Coverage summary:** peptides with 100%, ≥ 80%, ≥ 50%, ≥ 30% and < 30% coverage.
 - **Feature summary:** annotated peptides mapped to exons, to junctions, and tied between genes (`exon+junction` ties are counted under both exons and junctions).
+- **FDR table:** where the per-coverage FDR table (`<output>.fdr_by_coverage.tsv`) was written.
+
+### Estimated FDR of each annotation
+
+The column `Estimated_FDR_percent` gives the estimated false discovery rate (in %) of PEXMap calls with the same or higher coverage as the peptide (coverage rounded down to 10% steps). Junction calls use the exonjunctionDB values; all other single-gene calls use the octamerDB values; `multi_gene` calls get `NA`.
+
+The values come from shuffled-peptide decoys (100 runs; Table S4(B) of the paper) on the human ENACT databases with k = 8. For other databases or values of k they are only a rough guide.
+
+| Coverage | octamerDB FDR (%) | exonjunctionDB FDR (%) |
+|---|---|---|
+| > 0% | 2.41 | 0.26 |
+| ≥ 10% | 0.93 | 0.065 |
+| ≥ 20% | 0.29 | 0.017 |
+| ≥ 30% | 0.097 | 0.0065 |
+| ≥ 40% | 0.044 | 0.0036 |
+| ≥ 50% | 0.033 | 0.0039 |
+| ≥ 60% | 0.0090 | 0.0011 |
+| ≥ 70% | 0.0055 | 0.0010 |
+| ≥ 80% | 0.0050 | 0.0014 |
+| ≥ 90% | 0.0048 | 0.0018 |
+
+PEXMap also writes `<output>.fdr_by_coverage.tsv`, a table with, for each coverage cut-off, the number of your octamerDB and exonjunctionDB calls at or above it, their estimated FDR and the expected number of false calls (calls × FDR). Use it to choose a coverage cut-off for your own data.
+
+To keep only calls below a chosen FDR, either filter on this column or use `--min_coverage` (e.g. `--min_coverage 30` keeps calls with an estimated FDR below 0.1%).
 
 ### Contaminants and low-coverage mappings
 
