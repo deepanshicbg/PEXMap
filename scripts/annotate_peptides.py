@@ -46,6 +46,38 @@ if not 0 <= min_coverage <= 100:
     parser.error("--min_coverage must be between 0 and 100")
 
 
+###########################################################################
+# Estimated FDR by coverage (Table S4(B) of the PEXMap paper)              #
+# Cumulative FDR of single-exon (octamerDB) and single-junction           #
+# (exonjunctionDB) calls with coverage >= the given level, estimated with #
+# shuffled-peptide decoys (100 runs, real 8-mers removed). Values are in  #
+# percent and apply to the human ENACT databases with k = 8.              #
+###########################################################################
+
+FDR_BY_COVERAGE = {
+    #  coverage >= :  (octamerDB, exonjunctionDB)
+    0:  (2.41,   0.26),
+    10: (0.93,   0.065),
+    20: (0.29,   0.017),
+    30: (0.097,  0.0065),
+    40: (0.044,  0.0036),
+    50: (0.033,  0.0039),
+    60: (0.0090, 0.0011),
+    70: (0.0055, 0.0010),
+    80: (0.0050, 0.0014),
+    90: (0.0048, 0.0018),
+}
+
+
+def estimated_fdr(coverage, feature_type):
+    """Estimated FDR (%) of a call with this coverage; NA for multi-gene calls."""
+    if feature_type == "multi_gene":
+        return "NA"
+    level = min(int(coverage // 10) * 10, 90)
+    oct_fdr, junc_fdr = FDR_BY_COVERAGE[level]
+    return junc_fdr if feature_type == "junction" else oct_fdr
+
+
 ####################################################################
 # load database (octamerDB.pkl); downloaded from the link provided #
 ####################################################################
@@ -347,11 +379,34 @@ for exp_pep, kmers in pep_kmers.items():
 with open(output_file, "w") as out:
 
     out.write(
-        "Experimental_MS_peptide\tGene_id\tFeature_type\tFeatures\tTranscripts\tKmer_hits\tTotal_unique_kmers\tMatched_kmers\tCoverage_percent\n"
+        "Experimental_MS_peptide\tGene_id\tFeature_type\tFeatures\tTranscripts\tKmer_hits\tTotal_unique_kmers\tMatched_kmers\tCoverage_percent\tEstimated_FDR_percent\n"
     )
 
     for r in results:
-        out.write("\t".join(map(str, r)) + "\n")
+        fdr = estimated_fdr(r[8], r[2])
+        out.write("\t".join(map(str, r)) + "\t" + str(fdr) + "\n")
+
+
+########################################################################
+# FDR table for the user: calls and estimated FDR at each coverage cut #
+########################################################################
+
+fdr_table_file = output_file + ".fdr_by_coverage.tsv"
+
+with open(fdr_table_file, "w") as out:
+    out.write(
+        "Coverage_cutoff\toctamerDB_calls\toctamerDB_FDR_percent\toctamerDB_expected_false_calls"
+        "\texonjunctionDB_calls\texonjunctionDB_FDR_percent\texonjunctionDB_expected_false_calls\n"
+    )
+    for level, (oct_fdr, junc_fdr) in sorted(FDR_BY_COVERAGE.items()):
+        n_oct = sum(1 for r in results
+                    if r[2] not in ("junction", "multi_gene") and r[8] >= level and r[8] > 0)
+        n_junc = sum(1 for r in results if r[2] == "junction" and r[8] >= level and r[8] > 0)
+        label = ">0%" if level == 0 else f">={level}%"
+        out.write(
+            f"{label}\t{n_oct}\t{oct_fdr}\t{n_oct * oct_fdr / 100:.2f}"
+            f"\t{n_junc}\t{junc_fdr}\t{n_junc * junc_fdr / 100:.2f}\n"
+        )
 
 
 #################################
@@ -422,5 +477,8 @@ print("-------------------------")
 
 print("\nNote: low-coverage mappings can arise from contaminant proteins (e.g. keratins,")
 print("trypsin) if they were not removed before running PEXMap; consider --min_coverage.")
+print("Estimated_FDR_percent: cumulative FDR of calls at or above the peptide's coverage")
+print("(10% steps), from shuffled-peptide decoys on the human ENACT databases (k = 8).")
+print("Calls and estimated FDR at every coverage cut-off:", fdr_table_file)
 print("Next step (recommended): scripts/verify_mapping.py confirms each assignment")
 print("by exact substring match against the assigned transcript sequence(s).")
