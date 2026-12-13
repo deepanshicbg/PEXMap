@@ -407,17 +407,17 @@ The MS/MS peptide data used in the manuscript are provided in [`benchmark_data/`
 | `liver/`, `pancreas/` | the PeptideAtlas liver and pancreas peptides with their annotation, and the filtered peptides used in the analysis (197,570 and 80,883) |
 | `cancer/` | the PeptideAtlas cancer tissue (1,338,031) and cancer cell-line (1,450,919) peptides with their tissue or cell-line groups; together 2,104,953 unique peptides |
 
-**Filtering of the benchmark set.** The PeptideAtlas peptides were filtered as follows (scripts in `scripts/filtering/`):
+**Filtering of the benchmark set.** The benchmark set was obtained from the PeptideAtlas Human Build 2022-01 as follows (scripts are in `scripts/filtering/`):
 
 | Step | Script | Description | Peptides |
 | ---- | ------ | ----------- | -------- |
-| 1 | `step1_join_peptides_with_protein_mapping.py` | joins the peptide sequences (`APD_Hs_all.fasta`) with the PeptideAtlas peptide-to-protein mapping (`coordinate_mapping.txt`) | 2,965,098 |
-| 2 | `step2_filter_length_and_low_complexity.py` | selects the unique peptides of step 1 and applies the length and homopolymer filter (see [Filtering of MS/MS peptides](#filtering-of-msms-peptides)) | 2,883,406 |
-| 3 | `step3_assign_genes_to_peptides.py` | assigns NCBI Gene ID(s) to each peptide through its PeptideAtlas UniProt protein mappings | 2,944,951 annotated |
-| 4 | `step4_keep_single_gene_peptides.py` | keeps peptides assigned to a single gene | 1,775,178 |
-| 5 | `step5_make_benchmark_set.py` | intersection of steps 2 and 4: the benchmark set | **1,739,961** |
+| 1 | `step1_join_peptides_with_protein_mapping.py` | The MS/MS peptide sequences (`APD_Hs_all.fasta`) were combined with their PeptideAtlas protein mappings (`coordinate_mapping.txt`). | 2,965,098 |
+| 2 | `step2_filter_length_and_low_complexity.py` | Unique peptides with a PeptideAtlas protein mapping were selected and filtered by length and homopolymer repeats (see [Filtering of MS/MS peptides](#filtering-of-msms-peptides)). | 2,883,406 |
+| 3 | `step3_assign_genes_to_peptides.py` | Each peptide was assigned to NCBI Gene ID(s) using its PeptideAtlas UniProt protein mappings. | 2,944,951 |
+| 4 | `step4_keep_single_gene_peptides.py` | Peptides assigned to a single gene were retained. | 1,775,178 |
+| 5 | `step5_make_benchmark_set.py` | Peptides common to steps 2 and 4 were considered as the benchmark set. | **1,739,961** |
 
-`assign_refseq_proteins_to_peptides.py` assigns each peptide to its RefSeq proteins (NP_/XP_) from the PeptideAtlas RefSeq mapping and is used for the transcript-level comparison. The PeptideAtlas mapping files (`coordinate_mapping.txt`, `uniprot.txt`, `uniprot_iso.txt`, `ncbi.txt`) are several GB and can be downloaded from PeptideAtlas (https://peptideatlas.org/builds/).
+Note that `assign_refseq_proteins_to_peptides.py` was used to assign each peptide to its RefSeq proteins (NP_/XP_) using the PeptideAtlas RefSeq mapping for the transcript-level comparison. The PeptideAtlas mapping files (`coordinate_mapping.txt`, `uniprot.txt`, `uniprot_iso.txt`, `ncbi.txt`) are several GB in size; hence, they are not included here and can be downloaded from PeptideAtlas (https://peptideatlas.org/builds/).
 
 ---
 
