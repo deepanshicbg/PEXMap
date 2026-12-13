@@ -276,15 +276,15 @@ This adds an `Exact_match` column: `PASS`, `FAIL`, `NA` (multi_gene or no transc
 
 ### Example rows (from `example/example_output.tsv`)
 
-| Experimental_MS_peptide | Gene_id | Feature_type | Features | Transcripts | Kmer_hits | Total_unique_kmers | Matched_kmers | Coverage_percent |
-|---|---|---|---|---|---|---|---|---|
-| AGSYGAQPVVQTQLNSYGAQA | 10432 | exon | T.1.A.2.0.0 | NP_006319.1 | 14 | 14 | 14 | 100.0 |
-| CLGVHCDFHQGLLSFYNAR | 79187 | junction | T.1.F.11.0.0,T.1.G.12.0.0 | NP_077309.1 | 12 | 12 | 12 | 100.0 |
-| INNPMFRFLFENQTPAHVYYR | 23350 | exon+junction | T.1.G.16.0.0;T.1.G.15.0.0,T.1.G.16.0.0;T.2.G.15.0.0,T.1.G.16.0.0 | NP_001073884.1;NP_001307148.1;NP_001307149.1;NP_001307151.1 | 14 | 14 | 14 | 100.0 |
-| IGKAKTKENRQSIINPDWNFEKM | 474170;4905 | multi_gene | | | 16 | 16 | 16 | 100.0 |
-| GQSEADSDKNATILELR | 1832 | exon | T.1.F.23.0.0 | NP_004406.2 | 8 | 10 | 8 | 80.0 |
+| Experimental_MS_peptide | Gene_id | Feature_type | Features | Transcripts | Kmer_hits | Total_unique_kmers | Matched_kmers | Coverage_percent | Estimated_FDR_percent |
+|---|---|---|---|---|---|---|---|---|---|
+| AGSYGAQPVVQTQLNSYGAQA | 10432 | exon | T.1.A.2.0.0 | NP_006319.1 | 14 | 14 | 14 | 100.0 | 0.0048 |
+| CLGVHCDFHQGLLSFYNAR | 79187 | junction | T.1.F.11.0.0,T.1.G.12.0.0 | NP_077309.1 | 12 | 12 | 12 | 100.0 | 0.0018 |
+| INNPMFRFLFENQTPAHVYYR | 23350 | exon+junction | T.1.G.16.0.0;T.1.G.15.0.0,T.1.G.16.0.0;T.2.G.15.0.0,T.1.G.16.0.0 | NP_001073884.1;NP_001307148.1;NP_001307149.1;NP_001307151.1 | 14 | 14 | 14 | 100.0 | 0.0048 |
+| IGKAKTKENRQSIINPDWNFEKM | 474170;4905 | multi_gene | | | 16 | 16 | 16 | 100.0 | NA |
+| GQSEADSDKNATILELR | 1832 | exon | T.1.F.23.0.0 | NP_004406.2 | 8 | 10 | 8 | 80.0 | 0.0050 |
 
-The `Estimated_FDR_percent` column is not shown in these example rows.
+`Estimated_FDR_percent` is taken from the [table below](#estimated-fdr-of-each-annotation): exonjunctionDB values for junction calls, octamerDB values for the other single-gene calls and `NA` for `multi_gene` calls.
 
 ### How to read the results
 
