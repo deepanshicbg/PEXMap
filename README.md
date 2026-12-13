@@ -54,8 +54,6 @@ python scripts/annotate_peptides.py --kmers my_kmers.txt --database data/octamer
 
 Then check the results against the expected numbers in [Example run with expected results](#example-run-with-expected-results).
 
-Starting from mass spectra instead? One command runs the search and every step: see [Run everything from spectra](#run-everything-from-spectra-in-one-command).
-
 ---
 
 ## Installation
@@ -231,81 +229,6 @@ This adds an `Exact_match` column: `PASS`, `FAIL`, `NA` (multi_gene or no transc
 | `--sequences` | transcript sequence file from `extract_sequences.py` |
 | `--output` | output table with the added `Exact_match` column |
 | `--drop_failed` | remove `FAIL` rows from the output instead of flagging them |
-
-### Run everything from spectra in one command
-
-If you have mass spectra rather than identified peptides, `run_pexmap.py` runs the whole workflow: it searches the spectra with a search engine of your choice (default: [Sage](https://github.com/lazear/sage)) and then prepares the peptide list and runs Steps 1–3.
-
-```
-python scripts/run_pexmap.py \
-  --spectra sample1.mzML sample2.mzML \
-  --database data/octamerDB.pkl \
-  --sequences data/transcript_sequences.pkl \
-  --contaminants crap.fasta \
-  --output my_results
-```
-
-**Choosing the search engine** (`--engine`)
-
-| Engine | `--engine` | Install | How the FDR is controlled |
-| ------ | ---------- | ------- | ------------------------- |
-| [Sage](https://github.com/lazear/sage) (default) | `sage` | single program, open source | Sage's peptide-level q-values (Sage adds the decoys) |
-| [Comet](https://uwpr.github.io/Comet/) | `comet` | single program, open source | target-decoy competition on Xcorr (Comet adds the decoys) |
-| [MSFragger](https://msfragger.nesvilab.org/) | `msfragger` | `MSFragger.jar` + Java; free for academic use, licence required | target-decoy competition on the hyperscore (PEXMap adds reversed decoys to the database) |
-
-```
-# Comet
-python scripts/run_pexmap.py --engine comet --spectra sample1.mzML --database data/octamerDB.pkl --sequences data/transcript_sequences.pkl --output my_results
-
-# MSFragger
-python scripts/run_pexmap.py --engine msfragger --engine_path /path/to/MSFragger.jar --java_memory 32g --spectra sample1.mzML --database data/octamerDB.pkl --sequences data/transcript_sequences.pkl --output my_results
-```
-
-For Comet and MSFragger, the parameter file is created from the engine's own default template (`comet -p`, `java -jar MSFragger.jar --config`) and only the search settings below are changed, so it matches the installed version. To use your own parameter file instead, give it with `--engine_params` (its database setting is replaced by the PEXMap search database). Comet chooses enzymes by number from its own list, so for enzymes other than trypsin, edit `comet.params` and pass it with `--engine_params`.
-
-Engines identify different, partly overlapping sets of peptides, so report which engine and settings you used (they are saved in the output folder).
-
-**What you need**
-
-- Spectra in **mzML** format. Convert raw instrument files first, e.g. with ProteoWizard MSConvert (`msconvert sample.raw --mzML --filter "peakPicking true 1-"`).
-- The chosen search engine installed: Sage or Comet on the PATH (or give its location with `--engine_path`), or `MSFragger.jar` given with `--engine_path` plus Java.
-- The PEXMap database and the transcript sequence file (see [Step 3](#step-3--verify-each-assignment-recommended)).
-- Optional but recommended: a FASTA of common contaminants (e.g. the cRAP list) for `--contaminants`.
-
-**What it does**
-
-1. Builds the search database from **PEXMap's own reference isoforms**, so every peptide the search can identify is also present in the PEXMap reference. Contaminants are added with the prefix `CON__`; decoys are reversed sequences with the prefix `rev_`.
-2. Writes the engine's parameter file and searches the spectra.
-3. Controls the peptide-level FDR (default 1%) and runs Steps 1–3 (failed assignments removed).
-
-**Search settings** (defaults suit a standard tryptic human experiment; check them with whoever ran the mass spectrometer):
-
-| Argument | Default | Meaning |
-| -------- | ------- | ------- |
-| `--cleave_at` / `--restrict` | `KR` / `P` | trypsin: cut after K or R, not before P |
-| `--missed_cleavages` | 2 | |
-| `--min_len` / `--max_len` | 7 / 50 | peptide lengths searched |
-| `--static_mods` | `C:57.0215` | fixed modifications, `residue:mass` (carbamidomethyl cysteine) |
-| `--variable_mods` | `M:15.9949` | variable modifications, `residue:mass` (oxidised methionine) |
-| `--precursor_ppm` / `--fragment_ppm` | 10 / 20 | mass tolerances (± ppm) |
-| `--fdr` | 0.01 | peptide-level FDR |
-| `--min_coverage` | 0 | coverage threshold for Step 2 |
-
-Experiments with other enzymes or labels (e.g. TMT) need the matching settings; wrong settings give few identifications without an error.
-
-**Output folder**
-
-| File | Contents |
-| ---- | -------- |
-| `summary.txt` | the main numbers from every step |
-| `annotations_verified.tsv` | **main result**: verified gene / transcript / exon / junction assignments |
-| `annotations.tsv`, `annotations.tsv.unmapped.txt` | Step 2 output and unmapped peptides |
-| `peptides.txt`, `peptides.txt.table.tsv` | FDR-controlled peptides and per-peptide details |
-| `<engine>/` | the search engine's results (`results.sage.tsv`, or `.pin` files combined into `combined.pin`) and its parameter file |
-| `search_database.fasta` | the exact database searched, for reporting |
-| `run_pexmap.log` | all messages |
-
-Useful options: `--dry_run` prepares the database and parameters and prints every command without running the search; `--search_results` reruns the PEXMap steps on an existing search (`results.sage.tsv` for Sage, a `.pin` file for Comet or MSFragger) without searching again.
 
 ---
 
@@ -585,6 +508,83 @@ Notes:
 - The FDR is controlled at the **peptide** level. It does not by itself give an error rate for exon-, junction- or isoform-level conclusions drawn later.
 - For Percolator or mokapot, use the **peptide-level** results file (`--results-peptides`, `mokapot.peptides.txt`). If a PSM-level file is given, each peptide takes its best PSM q-value and the summary says so.
 - Peptides containing non-standard residues (B, J, O, U, X, Z) are removed, because they cannot match the reference.
+
+### Run everything from spectra in one command
+
+Users can also start from mass spectra rather than identified peptides.
+
+`run_pexmap.py` runs the whole workflow: it searches the spectra with a search engine of your choice (default: [Sage](https://github.com/lazear/sage)) and then prepares the peptide list and runs Steps 1–3.
+
+```
+python scripts/run_pexmap.py \
+  --spectra sample1.mzML sample2.mzML \
+  --database data/octamerDB.pkl \
+  --sequences data/transcript_sequences.pkl \
+  --contaminants crap.fasta \
+  --output my_results
+```
+
+**Choosing the search engine** (`--engine`)
+
+| Engine | `--engine` | Install | How the FDR is controlled |
+| ------ | ---------- | ------- | ------------------------- |
+| [Sage](https://github.com/lazear/sage) (default) | `sage` | single program, open source | Sage's peptide-level q-values (Sage adds the decoys) |
+| [Comet](https://uwpr.github.io/Comet/) | `comet` | single program, open source | target-decoy competition on Xcorr (Comet adds the decoys) |
+| [MSFragger](https://msfragger.nesvilab.org/) | `msfragger` | `MSFragger.jar` + Java; free for academic use, licence required | target-decoy competition on the hyperscore (PEXMap adds reversed decoys to the database) |
+
+```
+# Comet
+python scripts/run_pexmap.py --engine comet --spectra sample1.mzML --database data/octamerDB.pkl --sequences data/transcript_sequences.pkl --output my_results
+
+# MSFragger
+python scripts/run_pexmap.py --engine msfragger --engine_path /path/to/MSFragger.jar --java_memory 32g --spectra sample1.mzML --database data/octamerDB.pkl --sequences data/transcript_sequences.pkl --output my_results
+```
+
+For Comet and MSFragger, the parameter file is created from the engine's own default template (`comet -p`, `java -jar MSFragger.jar --config`) and only the search settings below are changed, so it matches the installed version. To use your own parameter file instead, give it with `--engine_params` (its database setting is replaced by the PEXMap search database). Comet chooses enzymes by number from its own list, so for enzymes other than trypsin, edit `comet.params` and pass it with `--engine_params`.
+
+Engines identify different, partly overlapping sets of peptides, so report which engine and settings you used (they are saved in the output folder).
+
+**What you need**
+
+- Spectra in **mzML** format. Convert raw instrument files first, e.g. with ProteoWizard MSConvert (`msconvert sample.raw --mzML --filter "peakPicking true 1-"`).
+- The chosen search engine installed: Sage or Comet on the PATH (or give its location with `--engine_path`), or `MSFragger.jar` given with `--engine_path` plus Java.
+- The PEXMap database and the transcript sequence file (see [Step 3](#step-3--verify-each-assignment-recommended)).
+- Optional but recommended: a FASTA of common contaminants (e.g. the cRAP list) for `--contaminants`.
+
+**What it does**
+
+1. Builds the search database from **PEXMap's own reference isoforms**, so every peptide the search can identify is also present in the PEXMap reference. Contaminants are added with the prefix `CON__`; decoys are reversed sequences with the prefix `rev_`.
+2. Writes the engine's parameter file and searches the spectra.
+3. Controls the peptide-level FDR (default 1%) and runs Steps 1–3 (failed assignments removed).
+
+**Search settings** (defaults suit a standard tryptic human experiment; check them with whoever ran the mass spectrometer):
+
+| Argument | Default | Meaning |
+| -------- | ------- | ------- |
+| `--cleave_at` / `--restrict` | `KR` / `P` | trypsin: cut after K or R, not before P |
+| `--missed_cleavages` | 2 | |
+| `--min_len` / `--max_len` | 7 / 50 | peptide lengths searched |
+| `--static_mods` | `C:57.0215` | fixed modifications, `residue:mass` (carbamidomethyl cysteine) |
+| `--variable_mods` | `M:15.9949` | variable modifications, `residue:mass` (oxidised methionine) |
+| `--precursor_ppm` / `--fragment_ppm` | 10 / 20 | mass tolerances (± ppm) |
+| `--fdr` | 0.01 | peptide-level FDR |
+| `--min_coverage` | 0 | coverage threshold for Step 2 |
+
+Experiments with other enzymes or labels (e.g. TMT) need the matching settings; wrong settings give few identifications without an error.
+
+**Output folder**
+
+| File | Contents |
+| ---- | -------- |
+| `summary.txt` | the main numbers from every step |
+| `annotations_verified.tsv` | **main result**: verified gene / transcript / exon / junction assignments |
+| `annotations.tsv`, `annotations.tsv.unmapped.txt` | Step 2 output and unmapped peptides |
+| `peptides.txt`, `peptides.txt.table.tsv` | FDR-controlled peptides and per-peptide details |
+| `<engine>/` | the search engine's results (`results.sage.tsv`, or `.pin` files combined into `combined.pin`) and its parameter file |
+| `search_database.fasta` | the exact database searched, for reporting |
+| `run_pexmap.log` | all messages |
+
+Useful options: `--dry_run` prepares the database and parameters and prints every command without running the search; `--search_results` reruns the PEXMap steps on an existing search (`results.sage.tsv` for Sage, a `.pin` file for Comet or MSFragger) without searching again.
 
 ---
 
