@@ -118,13 +118,12 @@ If you downloaded `octamerDB_latest.pkl`, either rename it to `octamerDB.pkl` or
 
 ## Input format
 
-PEXMap does **not** identify peptides from spectra. Its input is a list of peptides that have **already been identified and FDR-controlled**. You can either provide such a list directly (e.g. from PeptideAtlas), or start from your search engine's PSM file and let [Step 0](#step-0--prepare-peptides-from-a-psm-file-optional) control the FDR and create the list.
+PEXMap does **not** identify peptides from spectra. Its input is a list of peptides that have **already been identified and FDR-controlled**. You can either provide such a list directly (e.g. from PeptideAtlas), or start from the PSM file of your search engine (see [Additional features of PEXMap](#additional-features-of-pexmap)).
 
 - One peptide per line, uppercase one-letter amino-acid code.
 - No modification symbols (e.g. `M(ox)`), charges or flanking residues.
 - Remove common contaminants (keratins, trypsin, BSA, e.g. the cRAP list) **before** running PEXMap; see [Contaminants](#contaminants-and-low-coverage-mappings).
 - Peptides shorter than 8 residues cannot form an 8-mer; they are counted and reported, not silently dropped.
-- Starting from a PSM file instead? See [Step 0](#step-0--prepare-peptides-from-a-psm-file-optional).
 
 Example (`input_peptides.txt`):
 
@@ -140,7 +139,7 @@ The length filter is the only filter applied by these scripts. Any other filteri
 
 ## Running PEXMap
 
-PEXMap runs in three steps. Steps 1 and 2 produce the annotation; Step 3 is a recommended check. If you start from a PSM file, first prepare the peptide list with [Step 0](#step-0--prepare-peptides-from-a-psm-file-optional), described under [Additional features of PEXMap](#additional-features-of-pexmap).
+PEXMap runs in three steps. Steps 1 and 2 produce the annotation; Step 3 is a recommended check. Users can also start from a PSM file (see [Additional features of PEXMap](#additional-features-of-pexmap)).
 
 ### Step 1 — Generate k-mers
 
@@ -235,7 +234,7 @@ This adds an `Exact_match` column: `PASS`, `FAIL`, `NA` (multi_gene or no transc
 
 ### Run everything from spectra in one command
 
-If you have mass spectra rather than identified peptides, `run_pexmap.py` runs the whole workflow: it searches the spectra with a search engine of your choice (default: [Sage](https://github.com/lazear/sage)) and then runs Steps 0–3.
+If you have mass spectra rather than identified peptides, `run_pexmap.py` runs the whole workflow: it searches the spectra with a search engine of your choice (default: [Sage](https://github.com/lazear/sage)) and then prepares the peptide list and runs Steps 1–3.
 
 ```
 python scripts/run_pexmap.py \
@@ -251,8 +250,8 @@ python scripts/run_pexmap.py \
 | Engine | `--engine` | Install | How the FDR is controlled |
 | ------ | ---------- | ------- | ------------------------- |
 | [Sage](https://github.com/lazear/sage) (default) | `sage` | single program, open source | Sage's peptide-level q-values (Sage adds the decoys) |
-| [Comet](https://uwpr.github.io/Comet/) | `comet` | single program, open source | Step 0 target-decoy competition on Xcorr (Comet adds the decoys) |
-| [MSFragger](https://msfragger.nesvilab.org/) | `msfragger` | `MSFragger.jar` + Java; free for academic use, licence required | Step 0 target-decoy competition on the hyperscore (PEXMap adds reversed decoys to the database) |
+| [Comet](https://uwpr.github.io/Comet/) | `comet` | single program, open source | target-decoy competition on Xcorr (Comet adds the decoys) |
+| [MSFragger](https://msfragger.nesvilab.org/) | `msfragger` | `MSFragger.jar` + Java; free for academic use, licence required | target-decoy competition on the hyperscore (PEXMap adds reversed decoys to the database) |
 
 ```
 # Comet
@@ -277,7 +276,7 @@ Engines identify different, partly overlapping sets of peptides, so report which
 
 1. Builds the search database from **PEXMap's own reference isoforms**, so every peptide the search can identify is also present in the PEXMap reference. Contaminants are added with the prefix `CON__`; decoys are reversed sequences with the prefix `rev_`.
 2. Writes the engine's parameter file and searches the spectra.
-3. Runs Step 0 (peptide-level FDR, default 1%), Step 1, Step 2 and Step 3 (failed assignments removed).
+3. Controls the peptide-level FDR (default 1%) and runs Steps 1–3 (failed assignments removed).
 
 **Search settings** (defaults suit a standard tryptic human experiment; check them with whoever ran the mass spectrometer):
 
@@ -289,7 +288,7 @@ Engines identify different, partly overlapping sets of peptides, so report which
 | `--static_mods` | `C:57.0215` | fixed modifications, `residue:mass` (carbamidomethyl cysteine) |
 | `--variable_mods` | `M:15.9949` | variable modifications, `residue:mass` (oxidised methionine) |
 | `--precursor_ppm` / `--fragment_ppm` | 10 / 20 | mass tolerances (± ppm) |
-| `--fdr` | 0.01 | peptide-level FDR for Step 0 |
+| `--fdr` | 0.01 | peptide-level FDR |
 | `--min_coverage` | 0 | coverage threshold for Step 2 |
 
 Experiments with other enzymes or labels (e.g. TMT) need the matching settings; wrong settings give few identifications without an error.
@@ -513,8 +512,8 @@ Runtime is dominated by loading the ~1 GB database into memory; the lookup itsel
 ```
 PEXMap
 ├── scripts
-│   ├── run_pexmap.py                 # spectra -> search (Sage/Comet/MSFragger) -> Steps 0-3
-│   ├── prepare_peptides.py           # Step 0 (optional): PSM file -> FDR-controlled peptides
+│   ├── run_pexmap.py                 # spectra -> search (Sage/Comet/MSFragger) -> Steps 1-3
+│   ├── prepare_peptides.py           # PSM file -> FDR-controlled peptides
 │   ├── generate_kmers.py             # Step 1: peptides -> k-mers
 │   ├── annotate_peptides.py          # Step 2: k-mer annotation and QC summary
 │   ├── extract_sequences.py          # builds transcript sequences for Step 3
@@ -541,7 +540,9 @@ PEXMap
 
 ## Additional features of PEXMap
 
-### Step 0 — Prepare peptides from a PSM file (optional)
+### Prepare peptides from a PSM file
+
+Users can also start from the PSM file of their search engine. PEXMap controls the peptide-level FDR and writes the peptide list for Step 1:
 
 ```
 python scripts/prepare_peptides.py --input msms.txt --output input_peptides.txt --fdr 0.01
