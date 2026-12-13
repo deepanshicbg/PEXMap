@@ -401,7 +401,7 @@ The database indexes every k-mer from within exons and across consecutive exonâ€
 
 The MS/MS peptide data used in the manuscript are available in the following archive for reproducibility:
 
-**[Download PEXMap benchmark data (PEXMap_benchmark_data.tar.gz)](https://github.com/deepanshibcg/PEXMap/releases/download/v1.0/PEXMap_benchmark_data.tar.gz)**
+**[Download PEXMap benchmark data (PEXMap_benchmark_data.tar.gz)](https://github.com/deepanshicbg/PEXMap/releases/download/v1.0/PEXMap_benchmark_data.tar.gz)**
 
 The archive contains the following datasets:
 
@@ -410,6 +410,7 @@ The archive contains the following datasets:
 | `PeptideAtlas_Human_2022-01/` | All 2,965,098 peptides from the PeptideAtlas Human Build 2022-01. |
 | `liver/`, `pancreas/` | All PeptideAtlas liver (325,066) and pancreas (136,880) peptides with their PeptideAtlas annotations, along with the filtered peptides used in the analysis (197,570 and 80,883, respectively) with their NCBI Gene IDs. |
 | `cancer/` | PeptideAtlas cancer tissue (1,338,031) and cancer cell-line (1,450,919) peptides with their tissue or cell-line groups; together comprising 2,104,953 unique peptides. |
+
 ---
 
 ## Limitations
