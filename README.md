@@ -29,7 +29,6 @@ Note that PEXMap annotates already-identified peptides and does not discover nov
 - [Output](#output)
 - [Example run with expected results](#example-run-with-expected-results)
 - [Building your own database](#building-your-own-database)
-- [Benchmark and analysis scripts](#benchmark-and-analysis-scripts)
 - [Benchmark data and filtering](#benchmark-data-and-filtering)
 - [Limitations](#limitations)
 - [Runtime and resources](#runtime-and-resources)
@@ -398,34 +397,17 @@ The database indexes every k-mer from within exons and across consecutive exonâ€
 
 ---
 
-## Benchmark and analysis scripts
-
-These scripts reproduce the benchmarks reported in the manuscript. They are not needed for routine use.
-
-| Script | Purpose |
-| ------ | ------- |
-| `substring_search.py` | maps peptides by direct exact substring search of every transcript sequence (no k-mers), as a reference method for accuracy and runtime comparison |
-| `simulate_peptides.py` | creates synthetic tryptic peptides of known origin from the reference sequences, to measure gene- and transcript-level precision |
-| `reference_composition.py` | reports what fraction of the database comes from curated RefSeq entries (`NP_`) versus computationally predicted models (`XP_`), and how many peptides involve predicted models |
-
-Results included in `results/`:
-
-- `k_sensitivity_summary.txt`: database size, coverage, feature calls and Step 3 failure rate for k = 6â€“12.
-- `reference_composition.tsv`: curated vs predicted accessions in the database and their involvement in the example peptides.
-
----
-
 ## Benchmark data and filtering
 
-The MS/MS peptide data used in the manuscript are provided in [`benchmark_data/`](benchmark_data/), so that the benchmark and the tissue analyses can be reproduced. All peptides are from PeptideAtlas Human Build 2022-01; gene identifiers are NCBI Gene IDs. See [`benchmark_data/README.md`](benchmark_data/README.md) for a description of each file.
+The MS/MS peptide data used in the manuscript are provided in [`benchmark_data/`](benchmark_data/), so that the benchmark, the tissue and the cancer analyses can be reproduced. All peptides are from PeptideAtlas Human Build 2022-01; gene identifiers are NCBI Gene IDs. See [`benchmark_data/README.md`](benchmark_data/README.md) for a description of each file.
 
 | Folder | Contents |
 | ------ | -------- |
 | `PeptideAtlas_Human_2022-01/` | all 2,965,098 peptides of the build, the PeptideAtlas gene annotation of each peptide, and the 1,739,961 peptides used for benchmarking |
 | `liver/`, `pancreas/` | the PeptideAtlas liver and pancreas peptides with their annotation, and the filtered peptides used in the analysis (197,570 and 80,883) |
-| `filtering_scripts/` | the scripts used to filter the benchmark set |
+| `cancer/` | the PeptideAtlas cancer tissue (1,338,031) and cancer cell-line (1,450,919) peptides with their tissue or cell-line groups; together 2,104,953 unique peptides |
 
-**Filtering of the benchmark set.** The PeptideAtlas peptides were filtered as follows (scripts in `benchmark_data/filtering_scripts/`):
+**Filtering of the benchmark set.** The PeptideAtlas peptides were filtered as follows (scripts in `scripts/filtering/`):
 
 | Step | Script | Description | Peptides |
 | ---- | ------ | ----------- | -------- |
