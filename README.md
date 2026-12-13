@@ -405,13 +405,13 @@ The MS/MS peptide data used in the manuscript are provided in [`benchmark_data/`
 
 | Step | Script | Description | Peptides |
 | ---- | ------ | ----------- | -------- |
-| 1 | `cord_mp.py` | joins the peptide sequences (`APD_Hs_all.fasta`) with the PeptideAtlas peptide-to-protein mapping (`coordinate_mapping.txt`) | 2,965,098 |
-| 2 | `filter_pep.py` | keeps unique peptides of at least 8 residues and removes low-complexity peptides made up entirely of stretches of identical residues | 2,883,406 |
-| 3 | `papep_gid_uid.py` | assigns NCBI Gene ID(s) to each peptide through its PeptideAtlas UniProt protein mappings | 2,944,951 annotated |
-| 4 | `papep_gid_uid_sg.py` | keeps peptides assigned to a single gene | 1,775,178 |
-| 5 | `filter_pep_uniprot_sg.py` | intersection of steps 2 and 4: the benchmark set | **1,739,961** |
+| 1 | `step1_join_peptides_with_protein_mapping.py` | joins the peptide sequences (`APD_Hs_all.fasta`) with the PeptideAtlas peptide-to-protein mapping (`coordinate_mapping.txt`) | 2,965,098 |
+| 2 | `step2_filter_length_and_low_complexity.py` | keeps unique peptides of at least 8 residues and removes low-complexity peptides made up entirely of stretches of identical residues | 2,883,406 |
+| 3 | `step3_assign_genes_to_peptides.py` | assigns NCBI Gene ID(s) to each peptide through its PeptideAtlas UniProt protein mappings | 2,944,951 annotated |
+| 4 | `step4_keep_single_gene_peptides.py` | keeps peptides assigned to a single gene | 1,775,178 |
+| 5 | `step5_make_benchmark_set.py` | intersection of steps 2 and 4: the benchmark set | **1,739,961** |
 
-`ncbi_pep.py` assigns each peptide to its RefSeq proteins (NP_/XP_) from the PeptideAtlas RefSeq mapping and is used for the transcript-level comparison. The PeptideAtlas mapping files (`coordinate_mapping.txt`, `uniprot.txt`, `uniprot_iso.txt`, `ncbi.txt`) are several GB and can be downloaded from PeptideAtlas (https://peptideatlas.org/builds/).
+`assign_refseq_proteins_to_peptides.py` assigns each peptide to its RefSeq proteins (NP_/XP_) from the PeptideAtlas RefSeq mapping and is used for the transcript-level comparison. The PeptideAtlas mapping files (`coordinate_mapping.txt`, `uniprot.txt`, `uniprot_iso.txt`, `ncbi.txt`) are several GB and can be downloaded from PeptideAtlas (https://peptideatlas.org/builds/).
 
 ---
 
