@@ -406,7 +406,7 @@ The MS/MS peptide data used in the manuscript are provided in [`benchmark_data/`
 | Step | Script | Description | Peptides |
 | ---- | ------ | ----------- | -------- |
 | 1 | `step1_join_peptides_with_protein_mapping.py` | joins the peptide sequences (`APD_Hs_all.fasta`) with the PeptideAtlas peptide-to-protein mapping (`coordinate_mapping.txt`) | 2,965,098 |
-| 2 | `step2_filter_length_and_low_complexity.py` | keeps unique peptides of at least 8 residues and removes low-complexity peptides made up entirely of stretches of identical residues | 2,883,406 |
+| 2 | `step2_filter_length_and_low_complexity.py` | keeps unique peptides of at least 8 residues (2,885,714) and removes 2,308 homopolymer repeat peptides, i.e. peptides made up entirely of stretches of identical residues (e.g. poly-A, poly-Q) | 2,883,406 |
 | 3 | `step3_assign_genes_to_peptides.py` | assigns NCBI Gene ID(s) to each peptide through its PeptideAtlas UniProt protein mappings | 2,944,951 annotated |
 | 4 | `step4_keep_single_gene_peptides.py` | keeps peptides assigned to a single gene | 1,775,178 |
 | 5 | `step5_make_benchmark_set.py` | intersection of steps 2 and 4: the benchmark set | **1,739,961** |
