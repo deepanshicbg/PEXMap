@@ -404,7 +404,7 @@ The MS/MS peptide data used in the manuscript are provided in [`benchmark_data/`
 | Folder | Contents |
 | ------ | -------- |
 | `PeptideAtlas_Human_2022-01/` | all 2,965,098 peptides of the PeptideAtlas Human Build 2022-01 |
-| `liver/`, `pancreas/` | the filtered PeptideAtlas liver (197,570) and pancreas (80,883) peptides used in the analysis, with their NCBI Gene IDs |
+| `liver/`, `pancreas/` | all PeptideAtlas liver (325,066) and pancreas (136,880) peptides with their PeptideAtlas annotation, and the filtered peptides used in the analysis (197,570 and 80,883) with their NCBI Gene IDs |
 | `cancer/` | the PeptideAtlas cancer tissue (1,338,031) and cancer cell-line (1,450,919) peptides with their tissue or cell-line groups; together 2,104,953 unique peptides |
 
 ---
