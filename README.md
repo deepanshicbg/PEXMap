@@ -25,6 +25,7 @@ Note that PEXMap annotates already-identified peptides and does not discover nov
 - [Reference database](#reference-database)
 - [Input format](#input-format)
 - [Running PEXMap](#running-pexmap)
+  - [Filtering of MS/MS peptides](#filtering-of-msms-peptides)
 - [Output](#output)
 - [Example run with expected results](#example-run-with-expected-results)
 - [Building your own database](#building-your-own-database)
@@ -132,13 +133,22 @@ ADLASRDE
 VAVWPTMV
 ```
 
-The length filter is the only filter applied by these scripts. Any other filtering (for example removal of low-complexity peptides) should be done before input.
+Filter the peptides before mapping as described in [Filtering of MS/MS peptides](#filtering-of-msms-peptides).
 
 ---
 
 ## Running PEXMap
 
 PEXMap runs in three steps. Steps 1 and 2 produce the annotation; Step 3 is a recommended check. Users can also start from a PSM file (see [Additional features of PEXMap](#additional-features-of-pexmap)).
+
+### Filtering of MS/MS peptides
+
+Before mapping, the MS/MS peptides are filtered as in the manuscript:
+
+1. **Length and redundancy:** only unique peptides of at least 8 residues are kept, as shorter peptides cannot form an octamer.
+2. **Homopolymer repeats:** peptides made up entirely of stretches of identical residues (e.g. poly-A, poly-Q) are removed, as they match many unrelated genes.
+
+These filters are implemented in `step2_filter_length_and_low_complexity.py` (see [Benchmark data and filtering](#benchmark-data-and-filtering)). For the PeptideAtlas benchmark, they reduced 2,965,098 peptides to 2,883,406 (2,308 homopolymer repeat peptides removed). Note that Step 1 also excludes peptides shorter than 8 residues and reports them.
 
 ### Step 1 — Generate k-mers
 
