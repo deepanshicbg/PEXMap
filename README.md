@@ -29,7 +29,7 @@ Note that PEXMap annotates already-identified peptides and does not discover nov
 - [Output](#output)
 - [Example run with expected results](#example-run-with-expected-results)
 - [Building your own database](#building-your-own-database)
-- [Benchmark data and filtering](#benchmark-data-and-filtering)
+- [Benchmark data](#benchmark-data)
 - [Limitations](#limitations)
 - [Runtime and resources](#runtime-and-resources)
 - [Troubleshooting](#troubleshooting)
@@ -397,29 +397,15 @@ The database indexes every k-mer from within exons and across consecutive exon�
 
 ---
 
-## Benchmark data and filtering
+## Benchmark data
 
-The MS/MS peptide data used in the manuscript are provided in [`benchmark_data/`](benchmark_data/), so that the benchmark, the tissue and the cancer analyses can be reproduced. All peptides are from PeptideAtlas Human Build 2022-01; gene identifiers are NCBI Gene IDs. See [`benchmark_data/README.md`](benchmark_data/README.md) for a description of each file.
+The MS/MS peptide data used in the manuscript are provided in [`benchmark_data/`](benchmark_data/), so that the results can be reproduced. See [`benchmark_data/README.md`](benchmark_data/README.md) for a description of each file.
 
 | Folder | Contents |
 | ------ | -------- |
-| `PeptideAtlas_Human_2022-01/` | all 2,965,098 peptides of the build, the PeptideAtlas gene and isoform (RefSeq protein) annotation of each peptide, and the gene-level benchmark set (1,739,961 peptides) |
+| `PeptideAtlas_Human_2022-01/` | all 2,965,098 peptides of the PeptideAtlas Human Build 2022-01 |
 | `liver/`, `pancreas/` | the PeptideAtlas liver and pancreas peptides with their annotation, and the filtered peptides used in the analysis (197,570 and 80,883) |
 | `cancer/` | the PeptideAtlas cancer tissue (1,338,031) and cancer cell-line (1,450,919) peptides with their tissue or cell-line groups; together 2,104,953 unique peptides |
-
-**Gene-level benchmark set.** The gene-level benchmark set was obtained from the PeptideAtlas Human Build 2022-01 as follows (scripts are in `scripts/filtering/`):
-
-| Step | Script | Description | Peptides |
-| ---- | ------ | ----------- | -------- |
-| 1 | `step1_join_peptides_with_protein_mapping.py` | The MS/MS peptide sequences (`APD_Hs_all.fasta`) were combined with their PeptideAtlas protein mappings (`coordinate_mapping.txt`). | 2,965,098 |
-| 2 | `step2_filter_length_and_low_complexity.py` | Unique peptides with a PeptideAtlas protein mapping were selected and filtered by length and homopolymer repeats (see [Filtering of MS/MS peptides](#filtering-of-msms-peptides)). | 2,883,406 |
-| 3 | `step3_assign_genes_to_peptides.py` | Each peptide was assigned to NCBI Gene ID(s) using its PeptideAtlas UniProt protein mappings. | 2,944,951 |
-| 4 | `step4_keep_single_gene_peptides.py` | Peptides assigned to a single gene were retained. | 1,775,178 |
-| 5 | `step5_make_benchmark_set.py` | Peptides common to steps 2 and 4 were considered as the benchmark set. | **1,739,961** |
-
-**Isoform-level benchmark set.** The isoform-level benchmark set was obtained differently. Each peptide of the build was assigned to its RefSeq proteins (NP_/XP_) using the PeptideAtlas RefSeq mapping (`ncbi.txt`) with `assign_refseq_proteins_to_peptides.py`. All 2,820,860 peptides annotated to at least one RefSeq protein were considered (572,037 of these to a single isoform); no length, homopolymer or single-gene filter was applied. A PEXMap isoform assignment was considered concordant when all isoforms assigned by PEXMap were among the RefSeq proteins annotated in PeptideAtlas.
-
-The PeptideAtlas mapping files (`coordinate_mapping.txt`, `uniprot.txt`, `uniprot_iso.txt`, `ncbi.txt`) are several GB in size; hence, they are not included here and can be downloaded from PeptideAtlas (https://peptideatlas.org/builds/).
 
 ---
 
@@ -483,7 +469,7 @@ PEXMap
 │   ├── example_tandem_MSpeptides.txt
 │   ├── example_kmers.txt
 │   └── example_output.tsv
-├── benchmark_data                    # PeptideAtlas, liver and pancreas peptides; filtering scripts
+├── benchmark_data                    # PeptideAtlas, liver, pancreas and cancer peptides
 ├── results
 │   ├── k_sensitivity_summary.txt
 │   └── reference_composition.tsv
