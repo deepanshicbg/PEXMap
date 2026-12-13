@@ -47,8 +47,11 @@ git clone https://github.com/deepanshicbg/PEXMap.git
 cd PEXMap
 mkdir data        # put the downloaded octamerDB.pkl here (see "Reference database")
 
+# 0. filter the MS/MS peptides (length >= 8, homopolymer repeats removed)
+python scripts/filter_peptides.py --input example/example_tandem_MSpeptides.txt --output my_peptides.txt
+
 # 1. peptides -> 8-mers
-python scripts/generate_kmers.py --input example/example_tandem_MSpeptides.txt --output my_kmers.txt
+python scripts/generate_kmers.py --input my_peptides.txt --output my_kmers.txt
 
 # 2. 8-mers -> gene / transcript / exon / junction annotation
 python scripts/annotate_peptides.py --kmers my_kmers.txt --database data/octamerDB.pkl --organism human --peptides example/example_tandem_MSpeptides.txt --output my_annotations.tsv
@@ -143,12 +146,23 @@ PEXMap runs in three steps. Steps 1 and 2 produce the annotation; Step 3 is a re
 
 ### Filtering of MS/MS peptides
 
-Before mapping, the MS/MS peptides are filtered as in the manuscript:
+First, filter the MS/MS peptides:
+
+```
+python scripts/filter_peptides.py --input input_peptides.txt --output filtered_peptides.txt --removed_output removed_peptides.txt
+```
 
 1. **Length and redundancy:** only unique peptides of at least 8 residues are kept, as shorter peptides cannot form an octamer.
-2. **Homopolymer repeats:** peptides made up entirely of stretches of identical residues (e.g. poly-A, poly-Q) are removed, as they match many unrelated genes.
+2. **Homopolymer repeats:** peptides in which every residue occurs in a stretch of 5–9 identical consecutive residues (e.g. `LLLLLLLL`, `EEEEEEEEE`) are removed, as they match many unrelated genes.
 
-These filters are implemented in `step2_filter_length_and_low_complexity.py` (see [Benchmark data and filtering](#benchmark-data-and-filtering)). For the PeptideAtlas benchmark, they reduced 2,965,098 peptides to 2,883,406 (2,308 homopolymer repeat peptides removed). Note that Step 1 also excludes peptides shorter than 8 residues and reports them.
+The filtered file is the input for Step 1. For example, the PeptideAtlas Human Build 2022-01 has 2,885,714 unique peptides of at least 8 residues, of which 10 are homopolymer repeat peptides.
+
+| Argument | Description |
+| -------- | ----------- |
+| `--input` | MS/MS peptide file, one peptide per line |
+| `--output` | filtered peptide file (input for Step 1) |
+| `--min_length` | minimum peptide length (default 8) |
+| `--removed_output` | optional file listing the removed homopolymer repeat peptides |
 
 ### Step 1 — Generate k-mers
 
@@ -416,7 +430,7 @@ The MS/MS peptide data used in the manuscript are provided in [`benchmark_data/`
 | Step | Script | Description | Peptides |
 | ---- | ------ | ----------- | -------- |
 | 1 | `step1_join_peptides_with_protein_mapping.py` | joins the peptide sequences (`APD_Hs_all.fasta`) with the PeptideAtlas peptide-to-protein mapping (`coordinate_mapping.txt`) | 2,965,098 |
-| 2 | `step2_filter_length_and_low_complexity.py` | keeps unique peptides of at least 8 residues (2,885,714) and removes 2,308 homopolymer repeat peptides, i.e. peptides made up entirely of stretches of identical residues (e.g. poly-A, poly-Q) | 2,883,406 |
+| 2 | `step2_filter_length_and_low_complexity.py` | selects the unique peptides of step 1 and applies the length and homopolymer filter (see [Filtering of MS/MS peptides](#filtering-of-msms-peptides)) | 2,883,406 |
 | 3 | `step3_assign_genes_to_peptides.py` | assigns NCBI Gene ID(s) to each peptide through its PeptideAtlas UniProt protein mappings | 2,944,951 annotated |
 | 4 | `step4_keep_single_gene_peptides.py` | keeps peptides assigned to a single gene | 1,775,178 |
 | 5 | `step5_make_benchmark_set.py` | intersection of steps 2 and 4: the benchmark set | **1,739,961** |
@@ -472,6 +486,7 @@ PEXMap
 ├── scripts
 │   ├── run_pexmap.py                 # spectra -> search (Sage/Comet/MSFragger) -> Steps 1-3
 │   ├── prepare_peptides.py           # PSM file -> FDR-controlled peptides
+│   ├── filter_peptides.py            # filter MS/MS peptides (length, homopolymer repeats)
 │   ├── generate_kmers.py             # Step 1: peptides -> k-mers
 │   ├── annotate_peptides.py          # Step 2: k-mer annotation and QC summary
 │   ├── extract_sequences.py          # builds transcript sequences for Step 3
