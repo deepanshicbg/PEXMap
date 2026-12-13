@@ -29,6 +29,7 @@ Note that PEXMap annotates already-identified peptides and does not discover nov
 - [Example run with expected results](#example-run-with-expected-results)
 - [Building your own database](#building-your-own-database)
 - [Benchmark and analysis scripts](#benchmark-and-analysis-scripts)
+- [Benchmark data and filtering](#benchmark-data-and-filtering)
 - [Limitations](#limitations)
 - [Runtime and resources](#runtime-and-resources)
 - [Troubleshooting](#troubleshooting)
@@ -390,6 +391,30 @@ Results included in `results/`:
 
 ---
 
+## Benchmark data and filtering
+
+The MS/MS peptide data used in the manuscript are provided in [`benchmark_data/`](benchmark_data/), so that the benchmark and the tissue analyses can be reproduced. All peptides are from PeptideAtlas Human Build 2022-01; gene identifiers are NCBI Gene IDs. See [`benchmark_data/README.md`](benchmark_data/README.md) for a description of each file.
+
+| Folder | Contents |
+| ------ | -------- |
+| `PeptideAtlas_Human_2022-01/` | all 2,965,098 peptides of the build, the PeptideAtlas gene annotation of each peptide, and the 1,739,961 peptides used for benchmarking |
+| `liver/`, `pancreas/` | the PeptideAtlas liver and pancreas peptides with their annotation, and the filtered peptides used in the analysis (197,570 and 80,883) |
+| `filtering_scripts/` | the scripts used to filter the benchmark set |
+
+**Filtering of the benchmark set.** The PeptideAtlas peptides were filtered as follows (scripts in `benchmark_data/filtering_scripts/`):
+
+| Step | Script | Description | Peptides |
+| ---- | ------ | ----------- | -------- |
+| 1 | `cord_mp.py` | joins the peptide sequences (`APD_Hs_all.fasta`) with the PeptideAtlas peptide-to-protein mapping (`coordinate_mapping.txt`) | 2,965,098 |
+| 2 | `filter_pep.py` | keeps unique peptides of at least 8 residues and removes low-complexity peptides made up entirely of stretches of identical residues | 2,883,406 |
+| 3 | `papep_gid_uid.py` | assigns NCBI Gene ID(s) to each peptide through its PeptideAtlas UniProt protein mappings | 2,944,951 annotated |
+| 4 | `papep_gid_uid_sg.py` | keeps peptides assigned to a single gene | 1,775,178 |
+| 5 | `filter_pep_uniprot_sg.py` | intersection of steps 2 and 4: the benchmark set | **1,739,961** |
+
+`ncbi_pep.py` assigns each peptide to its RefSeq proteins (NP_/XP_) from the PeptideAtlas RefSeq mapping and is used for the transcript-level comparison. The PeptideAtlas mapping files (`coordinate_mapping.txt`, `uniprot.txt`, `uniprot_iso.txt`, `ncbi.txt`) are several GB and can be downloaded from PeptideAtlas (https://peptideatlas.org/builds/).
+
+---
+
 ## Limitations
 
 Please keep these in mind when interpreting PEXMap results:
@@ -449,6 +474,7 @@ PEXMap
 │   ├── example_tandem_MSpeptides.txt
 │   ├── example_kmers.txt
 │   └── example_output.tsv
+├── benchmark_data                    # PeptideAtlas, liver and pancreas peptides; filtering scripts
 ├── results
 │   ├── k_sensitivity_summary.txt
 │   └── reference_composition.tsv
