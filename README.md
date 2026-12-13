@@ -403,11 +403,11 @@ The MS/MS peptide data used in the manuscript are provided in [`benchmark_data/`
 
 | Folder | Contents |
 | ------ | -------- |
-| `PeptideAtlas_Human_2022-01/` | all 2,965,098 peptides of the build, the PeptideAtlas gene annotation of each peptide, and the 1,739,961 peptides used for benchmarking |
+| `PeptideAtlas_Human_2022-01/` | all 2,965,098 peptides of the build, the PeptideAtlas gene and isoform (RefSeq protein) annotation of each peptide, and the gene-level benchmark set (1,739,961 peptides) |
 | `liver/`, `pancreas/` | the PeptideAtlas liver and pancreas peptides with their annotation, and the filtered peptides used in the analysis (197,570 and 80,883) |
 | `cancer/` | the PeptideAtlas cancer tissue (1,338,031) and cancer cell-line (1,450,919) peptides with their tissue or cell-line groups; together 2,104,953 unique peptides |
 
-**Filtering of the benchmark set.** The benchmark set was obtained from the PeptideAtlas Human Build 2022-01 as follows (scripts are in `scripts/filtering/`):
+**Gene-level benchmark set.** The gene-level benchmark set was obtained from the PeptideAtlas Human Build 2022-01 as follows (scripts are in `scripts/filtering/`):
 
 | Step | Script | Description | Peptides |
 | ---- | ------ | ----------- | -------- |
@@ -417,7 +417,9 @@ The MS/MS peptide data used in the manuscript are provided in [`benchmark_data/`
 | 4 | `step4_keep_single_gene_peptides.py` | Peptides assigned to a single gene were retained. | 1,775,178 |
 | 5 | `step5_make_benchmark_set.py` | Peptides common to steps 2 and 4 were considered as the benchmark set. | **1,739,961** |
 
-Note that `assign_refseq_proteins_to_peptides.py` was used to assign each peptide to its RefSeq proteins (NP_/XP_) using the PeptideAtlas RefSeq mapping for the transcript-level comparison. The PeptideAtlas mapping files (`coordinate_mapping.txt`, `uniprot.txt`, `uniprot_iso.txt`, `ncbi.txt`) are several GB in size; hence, they are not included here and can be downloaded from PeptideAtlas (https://peptideatlas.org/builds/).
+**Isoform-level benchmark set.** The isoform-level benchmark set was obtained differently. Each peptide of the build was assigned to its RefSeq proteins (NP_/XP_) using the PeptideAtlas RefSeq mapping (`ncbi.txt`) with `assign_refseq_proteins_to_peptides.py`. All 2,820,860 peptides annotated to at least one RefSeq protein were considered (572,037 of these to a single isoform); no length, homopolymer or single-gene filter was applied. A PEXMap isoform assignment was considered concordant when all isoforms assigned by PEXMap were among the RefSeq proteins annotated in PeptideAtlas.
+
+The PeptideAtlas mapping files (`coordinate_mapping.txt`, `uniprot.txt`, `uniprot_iso.txt`, `ncbi.txt`) are several GB in size; hence, they are not included here and can be downloaded from PeptideAtlas (https://peptideatlas.org/builds/).
 
 ---
 
